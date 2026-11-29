@@ -77,7 +77,7 @@ while cap.isOpened():
 
     shared_frame = frame
 
-    # modelin bulduğu son kutular
+    # modelin buldugu son kutular
     for result in shared_results:
         box = result["box"]
         label = result["label"]

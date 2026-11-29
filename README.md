@@ -1,5 +1,7 @@
 # Ayvos Stajı - Görüntü İşleme ve Mağaza Video Analizi
 
+*Code from my 2026 computer vision internship at Ayvos: classic image processing, then YOLO-based retail and cafe camera analytics (people counting, pose-based activity, shop-window dwell time, checkout queues, table cleanliness), with faces blurred for privacy.*
+
 2026 yazında Ayvos'ta yaptığım bilgisayarlı görü stajının kodları. Temel görüntü işleme ile başlayıp YOLO ile insan tespiti, takip, poz tahmini ve mağaza/kafe kameraları için analiz modüllerine kadar ilerledim.
 
 Kodlar staj sırasında yazdığım halleri, GitHub'a koymadan önce sadece şunları değiştirdim: dosya ve video yolları komut satırından verilebilir hale geldi, aynı kodun dört kopyası olan duruş tespiti tek dosyada toplandı, bir arkadaşımın yüz bulanıklaştırma modülü yerine kendi yazdığım `ortak/yuz_bulaniklastirma.py` kullanıldı.
