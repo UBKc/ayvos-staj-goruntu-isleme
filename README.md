@@ -1,10 +1,10 @@
 # Ayvos Stajı - Görüntü İşleme ve Mağaza Video Analizi
 
-*Code from my 2026 computer vision internship at Ayvos: classic image processing, then YOLO-based retail and cafe camera analytics (people counting, pose-based activity, shop-window dwell time, checkout queues, table cleanliness), with faces blurred for privacy.*
+*Code from my 2026 computer vision internship at Ayvos: classic image processing, then YOLO-based retail and cafe camera analytics (people counting, pose-based activity, shop-window dwell time, checkout queues, table cleanliness). Faces are blurred in the checkout and table modules.*
 
 2026'da Ayvos'ta yaptığım bilgisayarlı görü yaz stajının kodları. Temel görüntü işleme ile başlayıp YOLO ile insan tespiti, takip, poz tahmini ve mağaza/kafe kameraları için analiz modüllerine kadar ilerledim.
 
-Kodlar staj sırasında yazdığım halleri, GitHub'a koymadan önce sadece şunları değiştirdim: dosya ve video yolları komut satırından verilebilir hale geldi, aynı kodun dört kopyası olan duruş tespiti tek dosyada toplandı, bir arkadaşımın yüz bulanıklaştırma modülü yerine kendi yazdığım `ortak/yuz_bulaniklastirma.py` kullanıldı.
+Kodlar staj sırasında yazdığım halleri, GitHub'a koymadan önce sadece şunları değiştirdim: dosya ve video yolları komut satırından verilebilir hale geldi, aynı kodun dört kopyası olan duruş tespiti tek dosyada toplandı, bir arkadaşımın yüz bulanıklaştırma modülü yerine kendi yazdığım `ortak/yuz_bulaniklastirma.py` kullanıldı. Sonradan `sigara_tespiti.py`'de iki hatayı düzelttim: eşik parametresinin adı yanlış olduğu için verdiğim değer kullanılmıyordu, modele de üstüne kutu çizilmiş kare gidebiliyordu.
 
 ## Klasörler
 
@@ -45,21 +45,21 @@ python 06_masa_temizlik_kontrolu/masa_temizlik.py video.mp4   # video, videos/ k
 python 07_sigara_tespiti/sigara_tespiti.py video.mp4
 ```
 
-Vitrin bölgeleri ve kasa sıra alanı staj sırasında kullandığım kamera görüntülerine göre çizildi. Başka bir kamerada koordinatların değiştirilmesi gerekiyor.
+Vitrin bölgeleri ve kasa sıra alanı staj sırasında kullandığım kamera görüntülerine göre çizildi. Başka bir kamerada koordinatların değiştirilmesi gerekiyor. `kisi_sayma.py`'deki sayım çizgisi (y=300) ve çizginin 10 piksel altını ve üstünü kapsayan bant da staj kamerasına göre sabit.
 
 ## Nasıl çalışıyor
 
-**Duruş tespiti:** pose modelinden kalça, diz ve ayak bileği noktaları alınıyor. Diz açısı 130 derecenin altındaysa oturuyor sayılıyor. Kalça merkezinin son 10 karedeki ortalama yer değiştirmesi kalça genişliğine bölünüp normalize ediliyor, bu değere göre yürüyor/koşuyor ayrımı yapılıyor. Anlık titremeleri önlemek için son karelerin çoğunluk oyu alınıyor. Yandan bakan kişide kalça genişliği sıfıra yaklaştığı için alt sınır 50 piksel.
+**Duruş tespiti:** pose modelinden kalça, diz ve ayak bileği noktaları alınıyor. Diz açısı 130 derecenin altındaysa oturuyor sayılıyor. Kalça merkezinin son 10 karedeki ortalama yer değiştirmesi kalça genişliğine bölünüp normalize ediliyor, bu değere göre yürüyor/koşuyor ayrımı yapılıyor. Anlık titremeleri önlemek için son karelerin çoğunluk oyu alınıyor. Yandan bakan kişide kalça genişliği sıfıra yaklaştığı için alt sınır 50 piksel. Pozisyonda kalma süresi bilgisayarın saatiyle ölçülüyor, bu yüzden kayıtlı bir videoda süre işlem hızına göre değişiyor.
 
 **Vitrin ilgi analizi:** kişinin kutu merkezi bölge poligonunun içindeyse ve kare başına hızı 10 pikselin altındaysa "inceliyor" sayılıyor. 3 saniyeyi geçince loga yazılıyor. Kişi birkaç kare kaybolursa 2 saniye boyunca hafızada tutuluyor, böylece başka biri önünden geçince sayaç sıfırlanmıyor.
 
 **Kasa kuyruğu:** kişinin kutusunun en az %70'i sıra alanının içindeyse sırada sayılıyor. Kasa bankosu alt gövdeyi kapattığında kutu kısalıyor (boy/en oranı 1.6'nın altına düşüyor). Bu durumda ayakların olması gereken nokta kutu genişliğinden tahmin edilip alanın içinde mi diye bakılıyor.
 
-**Masa temizlik kontrolü:** ilk 25 karede masalar taranıp IoU ile kümelenerek sabit masa listesi çıkarılıyor. Sonradan görünen masalar 1.5 saniye boyunca tutarlı görülürse listeye ekleniyor. Masaya yakın bir kişi varsa "müşteri var". Kişi kalktıktan sonra 6 saniye bekleniyor, masada hâlâ bardak/şişe varsa ve bu 3 saniye boyunca sürüyorsa "kirli masa".
+**Masa temizlik kontrolü:** ilk 25 karede masalar taranıp IoU ile kümelenerek sabit masa listesi çıkarılıyor. Sonradan görünen masalar toplam 1.5 saniyelik karede görülürse listeye ekleniyor. Masaya yakın bir kişi varsa "müşteri var". Kişi kalktıktan sonra 6 saniye bekleniyor, masada hâlâ bardak/şişe varsa ve bu 3 saniye boyunca sürüyorsa "kirli masa".
 
 ## Gizlilik
 
-Mağaza ve kafe görüntülerinde yüzler bulanıklaştırılıyor. Staj sırasında YOLO ile eğitilmiş bir yüz modeli kullanıldı, o model bana ait olmadığı için repoya eklenmedi. `ortak/yuz_bulaniklastirma.py` varsayılan olarak OpenCV'nin Haar cascade dedektörünü kullanıyor (önden ve yandan). Bu yöntem dönük ya da küçük yüzleri kaçırabiliyor, gerçek kullanımda bir yüz modeli verilmeli:
+Kasa ve masa modüllerinde (05 ve 06) yüzler bulanıklaştırılıyor. Vitrin modülünde ve diğerlerinde bulanıklaştırma yok. Staj sırasında YOLO ile eğitilmiş bir yüz modeli kullanıldı, o model bana ait olmadığı için repoya eklenmedi. `ortak/yuz_bulaniklastirma.py` varsayılan olarak OpenCV'nin Haar cascade dedektörünü kullanıyor (önden ve yandan). Bu yöntem dönük ya da küçük yüzleri kaçırabiliyor, gerçek kullanımda bir yüz modeli verilmeli:
 
 ```python
 YuzBulaniklastirici(model_yolu="face.pt")
@@ -105,7 +105,7 @@ Code from my 2026 computer vision internship at Ayvos. It starts with classic im
 - table cleanliness monitoring
 - zero-shot cigarette detection with Grounding DINO
 
-Faces are blurred for privacy. Videos and model weights are not included.
+Faces are blurred in the checkout and table modules, the other modules do not blur them. Videos and model weights are not included.
 
 ## Lisans
 

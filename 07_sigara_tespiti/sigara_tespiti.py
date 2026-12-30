@@ -31,8 +31,7 @@ def ai_worker():
                 results = detector(
                     pil_image,
                     candidate_labels=["cigarette", "smoking"],
-                    box_threshold=0.15,
-                    text_threshold=0.15
+                    threshold=0.15
                 )
                 shared_results = results
             except Exception:
@@ -75,7 +74,8 @@ while cap.isOpened():
     current_frame = int(cap.get(cv2.CAP_PROP_POS_FRAMES))
     cv2.setTrackbarPos("Zaman (Kare)", "Grounding DINO - Threaded", current_frame)
 
-    shared_frame = frame
+    # kutular frame'in ustune ciziliyor, model cizilmemis kareyi gorsun
+    shared_frame = frame.copy()
 
     # modelin buldugu son kutular
     for result in shared_results:
